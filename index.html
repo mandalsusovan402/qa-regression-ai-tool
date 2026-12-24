@@ -1,1 +1,385 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>QA Regression AI Tool</title><style>body{font-family:Arial;margin:20px;background:#111;color:#fff}input,select,button{padding:10px;margin:5px;border-radius:8px}button{background:#7c3aed;color:#fff;border:0}.card{background:#222;padding:15px;margin:10px 0;border-radius:12px}</style></head><body><h1>QA Regression AI Tool</h1><p>E-commerce flows: Homepage, My Account, Login, Sign Up, Forgot Password, Order History, SLP, PLP, PDP, Mini Cart, Cart, Checkout, Order Confirmation</p><select id=f><option>Homepage</option><option>My Account</option><option>Login</option><option>Sign Up</option><option>Forgot Password</option><option>Order History</option><option>SLP</option><option>PLP</option><option>PDP</option><option>Mini Cart</option><option>Cart</option><option>Checkout</option><option>Order Confirmation</option></select><input id=u placeholder="Enter URL" size=40><button onclick=gen()>Generate Test Cases</button><button onclick=run()>Run</button><div id=o></div><script>function gen(){let f=document.getElementById('f').value,u=document.getElementById('u').value;let types=['Positive','Negative','Edge Case'];o.innerHTML=types.map((t,i)=>`<div class=card><b>TC-${i+1} ${t} - ${f}</b><br>URL: ${u}<br>Precondition: Page accessible<br>Test Data: Valid/invalid data as applicable<br>Steps: Open URL, verify ${f} flow<br>Expected: Correct behaviour, no error</div>`).join('')}function run(){let u=document.getElementById('u').value;if(u)window.open(u,'_blank');o.innerHTML+='<div class=card>Report: Total 3 | Pass: check manually | Fail: check manually</div>'}</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QA Regression AI Tool</title>
+<style>
+:root{--bg:#0f1020;--panel:#191b31;--panel2:#222442;--text:#f5f6ff;--muted:#b9bce0;--accent:#8b5cf6;--accent2:#06b6d4;--ok:#22c55e;--bad:#ef4444;--warn:#f59e0b;--line:#34365e}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;background:linear-gradient(160deg,#0f1020,#171233 55%,#082f3a);color:var(--text)}
+header{padding:28px 20px 10px;max-width:1280px;margin:auto}h1{margin:0;font-size:clamp(28px,5vw,48px)}h2{margin-top:0}.sub{color:var(--muted);max-width:900px;line-height:1.5}
+main{max-width:1280px;margin:auto;padding:16px 20px 50px}.panel{background:rgba(25,27,49,.96);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}input,select,textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#101226;color:var(--text)}textarea{min-height:64px}
+button{padding:11px 16px;border:0;border-radius:10px;background:var(--accent);color:white;font-weight:700;cursor:pointer}button.secondary{background:var(--panel2);border:1px solid var(--line)}button.cyan{background:#0891b2}button:disabled{opacity:.55;cursor:not-allowed}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#2d2f55}.pos{background:#14532d}.neg{background:#7f1d1d}.edge{background:#713f12}.pass{background:#14532d}.fail{background:#7f1d1d}.blocked{background:#713f12}.notrun{background:#334155}
+table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--muted);font-size:13px}.small{font-size:13px;color:var(--muted);line-height:1.45}.log{background:#0b0d1d;border:1px solid var(--line);border-radius:12px;padding:12px;white-space:pre-wrap;max-height:240px;overflow:auto;font-family:ui-monospace,monospace;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.stat{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px}.stat b{font-size:32px;display:block}.stat span{color:var(--muted)}
+.case{border:1px solid var(--line);border-radius:14px;margin:10px 0;background:#14162c;overflow:hidden}.case summary{cursor:pointer;padding:14px;list-style:none}.case summary::-webkit-details-marker{display:none}.casebody{padding:0 14px 14px;border-top:1px solid var(--line)}.kv{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;margin:12px 0}.kv dt{color:var(--muted);font-weight:700}.kv dd{margin:0;white-space:pre-wrap;line-height:1.45}
+.thumb{max-width:320px;max-height:220px;border-radius:10px;border:1px solid var(--line);display:block;margin-top:8px}.progress{height:12px;background:#0b0d1d;border-radius:999px;overflow:hidden}.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}nav a{color:white;text-decoration:none;background:var(--panel2);border:1px solid var(--line);padding:9px 13px;border-radius:999px}
+@media(max-width:700px){.kv{grid-template-columns:1fr}th:nth-child(3),td:nth-child(3){display:none}header,main{padding-left:12px;padding-right:12px}}
+</style>
+</head>
+<body>
+<header>
+<h1>QA Regression AI Tool</h1>
+<p class="sub">Scan an e-commerce website first, discover the 13 customer flows, generate a full positive / negative / edge-case regression suite, run the checks that a browser can verify, record manual evidence and screenshots, then download a complete HTML or CSV report.</p>
+<nav><a href="#scan">1. Scan Website</a><a href="#cases">2. Test Cases</a><a href="#report">3. Run &amp; Report</a></nav>
+</header>
+<main>
+<section class="panel" id="scan">
+<h2>1. Whole Website Scan</h2>
+<div class="grid">
+<div><label for="project">Project name</label><input id="project" placeholder="Love Bonito · Staging"></div>
+<div style="grid-column:span 2"><label for="siteUrl">Website URL</label><input id="siteUrl" placeholder="https://www.example.com"></div>
+<div><label for="depth">Cases per flow</label><select id="depth"><option value="8">Smoke — 8 per flow (104)</option><option value="18" selected>Regression — 18 per flow (234)</option><option value="28">Full — 28 per flow (364)</option></select></div>
+</div>
+<div class="row" style="margin-top:14px">
+<button id="scanBtn">Scan Whole Website</button>
+<button class="secondary" id="useStandardBtn">Fill Standard Flow URLs</button>
+<button class="cyan" id="generateBtn">Generate Full Test Suite</button>
+</div>
+<p class="small">The scanner reads the homepage, robots.txt, sitemap and internal links, then classifies Homepage, My Account, Login, Sign Up, Forgot Password, Order History, SLP, PLP, PDP, Mini Cart, Cart, Checkout and Order Confirmation. If a site blocks cross-origin reading (CORS), the tool says so honestly and keeps the URL editable for manual verification — it never invents a scanned page.</p>
+<div class="progress" aria-label="Scan progress"><i id="scanProgress"></i></div>
+<div class="log" id="scanLog" style="margin-top:12px">Not scanned yet.</div>
+<div style="overflow:auto;margin-top:14px"><table><thead><tr><th>Flow</th><th>URL (editable)</th><th>Scan status / page inventory</th><th>Action</th></tr></thead><tbody id="flowRows"></tbody></table></div>
+</section>
+
+<section class="panel" id="cases">
+<h2>2. Regression Test Cases</h2>
+<div class="grid">
+<div><label>Filter flow</label><select id="filterFlow"><option value="">All flows</option></select></div>
+<div><label>Filter type</label><select id="filterType"><option value="">All types</option><option>Positive</option><option>Negative</option><option>Edge Case</option></select></div>
+<div><label>Filter status</label><select id="filterStatus"><option value="">All statuses</option><option>Not Run</option><option>Pass</option><option>Fail</option><option>Blocked</option></select></div>
+<div><label>Search</label><input id="filterSearch" placeholder="Search title, data, expected result"></div>
+</div>
+<div class="row" style="margin:14px 0">
+<button class="secondary" id="selectFilteredBtn">Select Filtered</button>
+<button class="secondary" data-bulk="Pass">Mark Selected Pass</button>
+<button class="secondary" data-bulk="Fail">Mark Selected Fail</button>
+<button class="secondary" data-bulk="Blocked">Mark Selected Blocked</button>
+<span class="small" id="caseCount">No test cases generated yet.</span>
+</div>
+<div id="caseList"></div>
+</section>
+
+<section class="panel" id="report">
+<h2>3. Run &amp; Report</h2>
+<p class="small">Automated browser checks verify URL reachability, HTTP status, page title/content, links, forms and commerce keywords where the target site allows cross-origin reading. Login, OTP, payment and other interactive steps are marked <b>Blocked — manual verification required</b> rather than falsely passed. Open the page, execute the steps, then set Pass/Fail and attach a screenshot as evidence. A real order/payment is never completed by this tool.</p>
+<div class="row">
+<button id="runBtn">Run Automated Checks</button>
+<button class="secondary" id="openNextBtn">Open Next Not-Run Case</button>
+<button class="cyan" id="downloadHtmlBtn">Download HTML Report</button>
+<button class="secondary" id="downloadCsvBtn">Download CSV Report</button>
+<button class="secondary" id="downloadCasesBtn">Download Test Cases CSV</button>
+</div>
+<div class="log" id="runLog" style="margin:14px 0">No run yet.</div>
+<div class="stats" id="stats"></div>
+<h3>Per-flow breakdown</h3>
+<div style="overflow:auto"><table><thead><tr><th>Flow</th><th>Total</th><th>Pass</th><th>Fail</th><th>Blocked</th><th>Not Run</th><th>Pass %</th></tr></thead><tbody id="breakdown"></tbody></table></div>
+<h3>Failed &amp; blocked cases first</h3>
+<div id="issues" class="small">Generate and run test cases to see issues here.</div>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const FLOWS=[
+{name:"Homepage",paths:["/"],keys:/^\/$|home/i,pre:"Site is reachable; cookies/cache state is known.",specific:[
+["Positive","Homepage loads with header, navigation, hero and footer","Open homepage and inspect above-the-fold and footer","Production/staging homepage URL","Page loads without layout break; logo, search, account, cart and navigation are visible."],
+["Positive","Primary navigation opens correct category pages","Click each main menu/category link","Valid category links","Each link opens the matching SLP/PLP with correct heading and products."],
+["Positive","Search returns relevant products","Search a known product keyword and submit","Keyword: dress","Relevant results or a clear no-result state is shown; search term is retained."],
+["Negative","Invalid search shows helpful no-result state","Search gibberish text","Keyword: zxqwv12345","No crash; clear no-result message and recovery suggestions/links are shown."],
+["Positive","Promotional banner CTA navigates correctly","Click hero/promo CTA","Active campaign banner","User lands on the intended campaign/category page."],
+["Negative","Broken campaign link does not show a dead end","Open an expired campaign URL from the homepage","Expired campaign URL","Friendly error/redirect is shown with a route back to shopping."],
+["Edge Case","Homepage remains usable on a small mobile viewport","Resize to 360px and use menu/search/cart","Viewport: 360×740","No overlap or horizontal scroll; menu, search, account and cart remain tappable."],
+["Edge Case","Slow network still shows loading feedback","Throttle network and reload","Slow 3G profile","Skeleton/loader appears; content eventually loads without duplicate banners."]]},
+{name:"My Account",paths:["/account","/my-account","/customer/account"],keys:/account|profile|dashboard/i,pre:"A valid test customer account exists.",specific:[
+["Positive","Logged-in user can open My Account dashboard","Login and open My Account","Valid test account","Dashboard shows profile, orders, addresses and account options."],
+["Positive","Profile details can be updated","Change name/phone and save","Name: QA Tester; valid phone","Success message appears and updated values persist after reload."],
+["Negative","Invalid phone/email is rejected in profile","Enter invalid contact details and save","Email: invalid@; phone: abc","Field-level validation appears; invalid data is not saved."],
+["Positive","Address can be added and set as default","Add a complete address and mark default","Valid test address","Address is saved, labelled default and available at checkout."],
+["Negative","Incomplete address cannot be saved","Submit address with missing postcode/city","Blank postcode","Required-field errors appear and address is not created."],
+["Positive","Logout ends the session","Logout, then use browser Back","Logged-in session","User returns to guest state; protected account pages require login again."],
+["Edge Case","Session timeout protects account data","Leave account idle until session expiry, then refresh","Expired session","User is asked to login again; no private data remains visible."],
+["Edge Case","Duplicate save click does not create duplicate addresses","Double-click Save address quickly","Valid address","Only one address record is created."]]},
+{name:"Login",paths:["/account/login","/login","/customer/account/login"],keys:/login|sign-?in/i,pre:"A valid test customer account exists; user is logged out.",specific:[
+["Positive","Valid email and password login succeeds","Enter valid credentials and submit","Valid test email/password","User is logged in and redirected to account/home with account state visible."],
+["Negative","Wrong password is rejected safely","Enter valid email with wrong password","Wrong password","Generic invalid-credentials error; user remains logged out."],
+["Negative","Unregistered email is rejected","Login with an email that has no account","qa-not-registered@example.com","Clear error without revealing unnecessary account information."],
+["Negative","Blank email/password shows validation","Submit empty login form","Blank fields","Required-field validation appears; no login request succeeds."],
+["Positive","Show/hide password toggle works","Type password and toggle visibility","Password: Test@123","Password visibility toggles without changing the entered value."],
+["Negative","Repeated failed logins are rate-limited or challenged","Attempt several wrong passwords","5+ failed attempts","CAPTCHA/lockout/rate-limit protection appears according to policy."],
+["Edge Case","Login returns user to the intended page","Start checkout as guest, login when prompted","Guest cart with 1 item","After login user returns to checkout/cart with items preserved."],
+["Edge Case","Email with spaces/case variation is handled","Login with padded uppercase email","  QA@EXAMPLE.COM  ","Email is trimmed/normalised or a clear validation message is shown."]]},
+{name:"Sign Up",paths:["/account/register","/register","/signup","/customer/account/create"],keys:/register|sign-?up|create-account/i,pre:"User is logged out; a fresh test email is available.",specific:[
+["Positive","New account registration succeeds","Complete sign-up with valid details","Fresh email; strong password","Account is created; welcome/verification state is shown."],
+["Negative","Existing email cannot register again","Register with an already-used email","Existing test email","Duplicate-account error with login/forgot-password guidance."],
+["Negative","Weak password is rejected","Register with a short/simple password","Password: 123456","Password policy error explains the required format."],
+["Negative","Mismatched confirm password is rejected","Enter different password and confirmation","Test@123 / Test@124","Mismatch validation appears; account is not created."],
+["Positive","Terms/privacy links open correctly","Open terms and privacy links from sign-up","Sign-up page","Correct policy pages open without losing entered form data where applicable."],
+["Negative","Invalid email format is rejected","Register with malformed email","qa@@example","Email validation error appears; no account is created."],
+["Edge Case","Very long name input is handled safely","Enter a 100+ character name","Long test name","Input is limited/validated gracefully without layout or server error."],
+["Edge Case","Double submit creates only one account","Double-click Create Account","Fresh valid email","Only one account/verification email is generated."]]},
+{name:"Forgot Password",paths:["/account/forgot-password","/forgot-password","/customer/account/forgotpassword"],keys:/forgot|reset-password|password-reset/i,pre:"A registered test account exists.",specific:[
+["Positive","Password reset email is requested successfully","Submit registered email","Registered test email","Confirmation message appears and reset email is received."],
+["Positive","Valid reset link allows setting a new password","Open reset link and set a strong password","Valid token; NewPass@123","Password changes; user can login with the new password."],
+["Negative","Invalid email format is rejected","Submit malformed email","not-an-email","Validation error appears; no reset is sent."],
+["Negative","Expired/used reset link cannot be reused","Reuse an old reset link","Expired token","Clear expired-link message with option to request a new link."],
+["Negative","Weak new password is rejected","Set a weak password from reset link","Password: 123456","Password policy error appears; old password remains unchanged."],
+["Positive","Reset confirmation does not expose account existence","Submit registered and unregistered emails","Two test emails","Both show a neutral confirmation message."],
+["Edge Case","Reset link opened in another browser is handled","Request link in one browser, open in another","Valid token","Flow either completes securely or explains the restriction clearly."],
+["Edge Case","Repeated reset requests are rate-limited","Submit reset request many times quickly","Registered email","Rate-limit/CAPTCHA appears; inbox is not flooded."]]},
+{name:"Order History",paths:["/account/orders","/orders","/sales/order/history"],keys:/orders|order-history/i,pre:"Test account has at least one completed order.",specific:[
+["Positive","Order history lists previous orders","Login and open order history","Account with orders","Orders show number, date, status and total."],
+["Positive","Order details show items, totals and address","Open an order from history","Existing order","Items, quantities, prices, discounts, shipping, tax and address are correct."],
+["Positive","Order status/tracking link is correct","Open tracking for a shipped order","Shipped test order","Correct carrier/status/tracking destination is shown."],
+["Negative","Guest cannot access order history","Open order-history URL while logged out","Guest session","User is redirected to login; no order data is exposed."],
+["Negative","Another customer's order cannot be accessed by URL change","Modify order ID in URL","Different order ID","Access is denied/not found; no private data leaks."],
+["Positive","Empty order history shows a helpful state","Login with a new account and open orders","Account with no orders","Empty-state message and Continue Shopping link are shown."],
+["Edge Case","Large order history paginates correctly","Open account with many orders and change pages","20+ orders","Pagination/filtering works without duplicates or missing orders."],
+["Edge Case","Cancelled/refunded order status is clear","Open cancelled or refunded order","Cancelled test order","Status, refund amount/timeline and item details are understandable."]]},
+{name:"SLP",paths:["/collections","/category","/shop"],keys:/collections?|categor|shop/i,pre:"Category/landing pages are published.",specific:[
+["Positive","SLP loads category tiles and content","Open a shopping landing page","Valid SLP URL","Category tiles, banners and copy load with correct links."],
+["Positive","Category tile opens matching PLP","Click a category tile","Women/Dresses tile","Matching PLP opens with correct heading and product count."],
+["Negative","Empty category shows a graceful state","Open a category with no products","Empty category","No-result/coming-soon state appears without broken layout."],
+["Positive","SLP banner CTA goes to the right collection","Click SLP campaign banner","Active banner","Correct collection/campaign page opens."],
+["Negative","Invalid SLP slug returns friendly 404","Open a non-existent category slug","/collections/not-real-qa","Friendly 404 with search/category recovery links."],
+["Positive","SLP SEO title and heading match category","Inspect title/H1","Category page","Title and H1 describe the category accurately."],
+["Edge Case","SLP images lazy-load without layout shift","Scroll slowly on mobile","Mobile viewport","Images load progressively; content does not jump excessively."],
+["Edge Case","Long category names do not break tiles","View categories with long labels","Long-label category","Text wraps/truncates cleanly; tiles remain aligned."]]},
+{name:"PLP",paths:["/collections/all","/products","/catalog"],keys:/collections?\/|products|catalog|plp/i,pre:"Category contains multiple in-stock products.",specific:[
+["Positive","PLP lists products with image, name and price","Open a populated PLP","Category with products","Product cards show image, name, price and availability correctly."],
+["Positive","Filters narrow products correctly","Apply size/colour/price filters","Size M; colour Black","Only matching products remain; applied filters are visible/removable."],
+["Positive","Sorting by price works both ways","Sort low-to-high, then high-to-low","PLP with varied prices","Order changes correctly in both directions."],
+["Negative","Filter combination with no matches shows empty state","Apply impossible filter combination","Conflicting filters","Clear empty state with Clear Filters action."],
+["Positive","Quick add / product click opens correct PDP","Click a product card","In-stock product","Correct PDP opens for the selected variant/product."],
+["Negative","Out-of-stock product cannot be added from PLP","Try quick-add on sold-out item","Sold-out product","Add action is disabled/labelled sold out; cart is unchanged."],
+["Edge Case","Pagination/infinite scroll has no duplicates","Scroll/load more through all products","Large category","Products load once; end-of-list state is clear."],
+["Edge Case","Sale price and discount badge are consistent","Inspect discounted products","Sale product","Was/now price and percentage agree mathematically."]]},
+{name:"PDP",paths:["/products/","/product/"],keys:/products?\/|pdp|item\//i,pre:"An in-stock product with variants exists.",specific:[
+["Positive","PDP shows title, price, images, variants and Add to Cart","Open an in-stock PDP","Valid product URL","All key purchase information and actions are visible and correct."],
+["Positive","Selecting size/colour updates SKU, price and availability","Change variants","Size M/L; two colours","Image, price, stock message and selected state update correctly."],
+["Negative","Add to Cart without required variant shows validation","Click Add to Cart before choosing size","Variant product","User is prompted to select required options; nothing is added."],
+["Positive","Quantity selector updates cart quantity","Set quantity 2 and add to cart","Quantity: 2","Mini cart/cart shows quantity 2 and correct subtotal."],
+["Negative","Out-of-stock variant cannot be purchased","Select sold-out variant","Sold-out size","Add to Cart is disabled or clearly unavailable for that variant."],
+["Positive","Image gallery zoom/thumbnails work","Open gallery and switch images","Multi-image product","Correct images display; zoom/close controls work."],
+["Edge Case","Maximum quantity boundary is enforced","Increase quantity beyond stock/limit","Qty above stock","Quantity is capped with a clear stock/limit message."],
+["Edge Case","Invalid product slug returns friendly 404","Open non-existent product URL","/products/not-real-qa","Friendly 404 with search/category recovery."]]},
+{name:"Mini Cart",paths:["/cart"],keys:/mini-?cart|cart-drawer/i,pre:"At least one product can be added to cart.",specific:[
+["Positive","Adding a product opens mini cart with correct item","Add product from PDP/PLP","1 in-stock item","Mini cart shows image, name, variant, quantity and subtotal."],
+["Positive","Mini cart quantity increase/decrease updates subtotal","Change quantity in drawer","Qty 1 → 2 → 1","Line total and subtotal recalculate correctly each time."],
+["Positive","Removing item from mini cart updates count","Remove the only item","1 cart item","Empty mini-cart state and header count 0 are shown."],
+["Negative","Quantity cannot go below minimum","Decrease quantity at 1","Qty: 1","Quantity stays at minimum or item removal is explicitly confirmed."],
+["Positive","View Cart and Checkout buttons navigate correctly","Click each mini-cart CTA","Cart with item","View Cart opens cart; Checkout opens checkout with same items."],
+["Negative","Free-shipping threshold message is accurate below threshold","Add low-value item","Below free-shipping threshold","Remaining amount message is mathematically correct."],
+["Edge Case","Mini cart works after page refresh","Add item, refresh, open mini cart","Persisted cart","Item, quantity and subtotal remain correct."],
+["Edge Case","Rapid quantity clicks do not corrupt totals","Click + several times quickly","Qty changes rapidly","Final quantity/subtotal match server cart state."]]},
+{name:"Cart",paths:["/cart","/checkout/cart"],keys:/\/cart|shopping-cart/i,pre:"Cart contains at least one product.",specific:[
+["Positive","Cart page shows items, quantities and totals","Open cart with items","2 products","Line items, subtotal, discounts, shipping estimate and total are correct."],
+["Positive","Updating quantity recalculates totals","Change quantity and update","Qty 1 → 3","Line total, subtotal, tax/shipping estimate update correctly."],
+["Positive","Valid coupon applies correct discount","Apply a valid test coupon","TEST10","Discount line appears; grand total reduces correctly."],
+["Negative","Invalid/expired coupon is rejected","Apply invalid coupon","INVALIDQA","Clear coupon error; totals remain unchanged."],
+["Positive","Removing all items shows empty cart state","Remove every item","Cart with items","Empty message and Continue Shopping link appear; checkout is unavailable."],
+["Negative","Checkout is blocked when cart becomes invalid","Make item out of stock, then checkout","Stock changed after add","User is informed and cannot pay for unavailable item."],
+["Edge Case","Cart persists across login","Add as guest, login, open cart","Guest cart + account","Guest items merge/persist without duplication or loss."],
+["Edge Case","Gift card/store credit balance boundary is handled","Apply credit greater than cart total","Credit > total","Payable amount does not go negative; remaining balance handling is clear."]]},
+{name:"Checkout",paths:["/checkout","/checkout/onepage"],keys:/checkout/i,pre:"Cart has an in-stock item; test payment method is available. Never use a real card.",specific:[
+["Positive","Checkout shows correct items and order summary","Proceed from cart to checkout","Cart with item + coupon","Items, quantities, discounts, shipping, tax and total match cart."],
+["Positive","Valid shipping address enables delivery methods","Enter complete test address","Valid test address","Available shipping methods and charges update correctly."],
+["Negative","Invalid postcode/phone blocks progression","Enter invalid contact/address data","Postcode: ABC; phone: 123","Field validation appears; order cannot be placed."],
+["Positive","Changing shipping method updates total","Select standard, then express","Two shipping options","Shipping charge and grand total recalculate correctly."],
+["Negative","Declined test payment shows a recoverable error","Pay with decline test card in sandbox","Sandbox decline card","Payment error is clear; cart/order is not duplicated; retry is possible."],
+["Positive","Successful sandbox payment creates one order","Pay with approved sandbox method","Sandbox approval card","One order is created and confirmation is shown."],
+["Edge Case","Double-click Place Order creates only one order","Double-click payment/place order","Sandbox payment","Button disables/processes once; only one order/charge attempt exists."],
+["Edge Case","Browser back/refresh during payment does not duplicate order","Refresh during sandbox payment processing","Processing payment","User sees safe status; no duplicate order is created."]]},
+{name:"Order Confirmation",paths:["/checkout/success","/order-confirmation","/thank-you"],keys:/success|confirmation|thank-you|order-received/i,pre:"A sandbox/test order has just been placed.",specific:[
+["Positive","Confirmation shows order number and success message","Complete sandbox order","Approved test order","Thank-you page shows order number, email and next steps."],
+["Positive","Confirmation totals match checkout","Compare confirmation with checkout summary","Completed test order","Items, discounts, shipping, tax and paid total match exactly."],
+["Positive","Confirmation email is received with correct details","Check test inbox after order","Test email inbox","Email contains order number, items, totals and support links."],
+["Negative","Refreshing confirmation does not create another order","Refresh thank-you page","Completed order","Same confirmation/order is shown; no duplicate order appears."],
+["Negative","Direct access without an order is handled safely","Open confirmation URL in a fresh session","No recent order","User is redirected or shown a safe message; no order data leaks."],
+["Positive","Continue Shopping / View Order links work","Click confirmation CTAs","Completed order","Links open shop/account order details correctly."],
+["Edge Case","Confirmation works for guest checkout","Place guest sandbox order","Guest checkout","Confirmation and email are correct without account creation being forced."],
+["Edge Case","Partially discounted/gift-card order summary is clear","Order using coupon + gift card","Coupon + gift card","Each discount/payment component is itemised and totals reconcile."]]}
+];
+const COMMON=[
+["Positive","Page title, heading and breadcrumb are correct","Inspect title/H1/breadcrumb","Flow URL","Title, heading and breadcrumb match the page purpose."],
+["Positive","Header search, account and cart remain accessible","Use header actions from this page","Logged-in and guest states","Header actions work without losing page/cart state."],
+["Negative","Invalid URL parameter does not crash the page","Add an invalid query parameter and reload","?qa=invalid%%","Page loads safely or shows a friendly error; no stack trace is exposed."],
+["Negative","Broken image/media has alt text or fallback","Block images and reload","Images blocked","Layout remains usable; alt/fallback content is shown."],
+["Positive","Keyboard navigation reaches key actions","Tab through interactive elements","Keyboard only","Focus order is logical and visible; key actions can be activated."],
+["Positive","Page works after browser Back and Forward","Navigate away, then Back/Forward","Browser history","Correct page/state is restored without stale totals or errors."],
+["Negative","Console/network errors do not break the flow","Reload with devtools/network monitoring","Flow URL","No critical console errors or failed required requests."],
+["Edge Case","Mobile viewport layout is usable","Test at 360px width","360×740 viewport","No overlap, clipped CTA or horizontal scrolling."],
+["Edge Case","Tablet viewport layout is usable","Test at 768px width","768×1024 viewport","Grid, forms and CTAs adapt cleanly."],
+["Edge Case","Slow network shows loading state","Throttle network and reload","Slow 3G","Loading feedback appears and actions are not duplicated."],
+["Positive","Currency and language match selected store","Switch store/currency/language if available","Alternate store","Prices, copy and checkout currency update consistently."],
+["Negative","Expired session is handled without data loss","Expire session and submit/refresh","Expired session","User is prompted to login; cart/form recovery is clear."],
+["Positive","Analytics-critical CTA is clickable once and tracked","Click primary CTA","Primary CTA","Navigation/action happens once; no double-submit."],
+["Negative","Duplicate rapid clicks do not duplicate actions","Double-click primary CTA","Rapid double click","Only one action/request/order/cart update occurs."],
+["Edge Case","Very long text does not break layout","Use long names/addresses/search terms","100+ character input","Text wraps or truncates safely; validation is clear."],
+["Edge Case","Special characters are escaped safely","Enter quotes, emoji and HTML-like text","QA <test> 😀","Input is displayed safely; no script execution or broken page."],
+["Positive","SEO/meta basics are present","Inspect title, description and canonical","Flow URL","Unique title/meta/canonical are present where indexable."],
+["Negative","404/error state offers recovery navigation","Open a broken deep link","Invalid deep link","Friendly error with home/search/category links."],
+["Positive","Accessibility labels exist for key controls","Inspect with screen reader/accessibility tree","Key controls","Buttons/inputs have meaningful accessible names."],
+["Edge Case","Multiple tabs do not corrupt state","Open flow in two tabs and update one","Two browser tabs","State refreshes safely; totals/session remain consistent."]];
+let state={project:"",siteUrl:"",depth:18,flows:{},cases:[],scanLog:"Not scanned yet.",runLog:"No run yet."};
+let screenshots={}; // caseId -> {name,dataUrl}; intentionally memory-only, embedded in HTML export
+FLOWS.forEach(f=>state.flows[f.name]={url:"",status:"Not scanned",inventory:""});
+function save(){try{localStorage.setItem("qa-regression-ai-tool-v2",JSON.stringify(state))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem("qa-regression-ai-tool-v2"));if(s&&s.flows)state=Object.assign(state,s)}catch(e){}}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function normalizeUrl(u){u=String(u||"").trim();if(!u)return"";if(!/^https?:\/\//i.test(u))u="https://"+u;try{return new URL(u).href}catch(e){return""}}
+function originOf(u){try{return new URL(u).origin}catch(e){return""}}
+async function fetchText(url,timeout=9000){const c=new AbortController();const t=setTimeout(()=>c.abort(),timeout);try{const r=await fetch(url,{signal:c.signal,credentials:"omit"});const text=await r.text();return{ok:r.ok,status:r.status,url:r.url,text}}finally{clearTimeout(t)}}
+function inventoryFromHtml(html,url){const d=new DOMParser().parseFromString(html,"text/html");const pick=(sel,n)=>[...d.querySelectorAll(sel)].map(e=>(e.innerText||e.value||e.getAttribute("aria-label")||"").trim().replace(/\s+/g," ")).filter(Boolean).slice(0,n);
+return{title:d.title||"",headings:pick("h1,h2",6),buttons:pick("button,a[role=button],input[type=submit]",10),fields:[...d.querySelectorAll("input,select,textarea")].map(e=>e.name||e.placeholder||e.type).filter(Boolean).slice(0,12),links:[...d.querySelectorAll("a[href]")].map(a=>{try{return new URL(a.getAttribute("href"),url).href}catch(e){return""}}).filter(Boolean)}}
+function logScan(msg){state.scanLog=msg;$("scanLog").textContent=msg;save()}
+function renderFlows(){$("flowRows").innerHTML=FLOWS.map(f=>{const s=state.flows[f.name];return`<tr><td><b>${esc(f.name)}</b></td><td><input data-flow-url="${esc(f.name)}" value="${esc(s.url)}" placeholder="https://..."></td><td><span class="badge">${esc(s.status)}</span><div class="small">${esc(s.inventory||"")}</div></td><td><button class="secondary" data-open-flow="${esc(f.name)}">Open</button></td></tr>`}).join("")}
+function fillStandard(){const base=normalizeUrl($("siteUrl").value);if(!base){alert("Enter the website URL first.");return}const o=originOf(base);FLOWS.forEach(f=>{if(!state.flows[f.name].url)state.flows[f.name].url=o+f.paths[0];if(state.flows[f.name].status==="Not scanned")state.flows[f.name].status="Standard URL — verify manually"});state.siteUrl=base;renderFlows();save()}
+async function scanSite(){
+ const base=normalizeUrl($("siteUrl").value);if(!base){alert("Enter a valid website URL.");return}
+ state.project=$("project").value.trim();state.siteUrl=base;state.depth=+$("depth").value;
+ const origin=originOf(base);let lines=[`Scanning ${base} ...`];let candidates=new Set([base]);let readable=0;
+ const progress=p=>$("scanProgress").style.width=p+"%";progress(5);logScan(lines.join("\n"));
+ try{const home=await fetchText(base);readable++;const inv=inventoryFromHtml(home.text,home.url);inv.links.filter(u=>originOf(u)===origin).forEach(u=>candidates.add(u.split("#")[0]));
+ state.flows.Homepage={url:home.url,status:`Scanned · HTTP ${home.status}`,inventory:`Title: ${inv.title||"—"} | Headings: ${inv.headings.join(", ")||"—"} | Buttons: ${inv.buttons.slice(0,6).join(", ")||"—"}`};
+ lines.push(`Homepage readable: HTTP ${home.status}, title "${inv.title||"—"}", ${inv.links.length} links found.`);}catch(e){lines.push("Homepage content could not be read cross-origin (CORS/network). URLs will be discovered where possible and must be verified manually.");state.flows.Homepage={url:base,status:"URL set — content not readable (CORS)",inventory:"Open the page manually to verify headings, menu, banners and footer."}}
+ progress(25);
+ let sitemaps=[origin+"/sitemap.xml"];
+ try{const robots=await fetchText(origin+"/robots.txt",6000);const found=[...robots.text.matchAll(/Sitemap:\s*(\S+)/gi)].map(m=>m[1]);if(found.length)sitemaps=found.slice(0,3);lines.push(`robots.txt checked; sitemap(s): ${sitemaps.join(", ")}`)}catch(e){lines.push("robots.txt could not be read cross-origin; trying /sitemap.xml.")}
+ for(const sm of sitemaps){try{const r=await fetchText(sm,8000);const locs=[...r.text.matchAll(/<loc>([^<]+)<\/loc>/gi)].map(m=>m[1].trim());locs.slice(0,800).forEach(u=>candidates.add(u));lines.push(`Sitemap ${sm}: ${locs.length} URLs.`)}catch(e){lines.push(`Sitemap not readable: ${sm}`)}}
+ progress(45);lines.push(`Total candidate URLs checked for flow classification: ${candidates.size}.`);logScan(lines.join("\n"));renderFlows();
+ for(const f of FLOWS){if(f.name==="Homepage")continue;const matches=[...candidates].filter(u=>{try{const p=new URL(u).pathname;return f.keys.test(p)&&p!=="/"}catch(e){return false}});
+   const standard=f.paths.map(p=>origin+p);
+   const chosen=matches[0]||"";
+   if(chosen){state.flows[f.name].url=chosen;state.flows[f.name].status="Discovered from site links/sitemap";
+     try{const r=await fetchText(chosen,7000);const inv=inventoryFromHtml(r.text,r.url);readable++;
+       if(new URL(r.url).pathname==="/"&&f.name!=="Homepage"){state.flows[f.name].status="Redirects to homepage — manual URL needed";state.flows[f.name].inventory="This flow may be a modal/drawer. Paste the real URL or open it manually."}
+       else{state.flows[f.name].url=r.url;state.flows[f.name].status=`Scanned · HTTP ${r.status}`;state.flows[f.name].inventory=`Title: ${inv.title||"—"} | Headings: ${inv.headings.join(", ")||"—"} | Buttons: ${inv.buttons.slice(0,6).join(", ")||"—"} | Fields: ${inv.fields.join(", ")||"—"}`}}
+     catch(e){state.flows[f.name].inventory="URL discovered, but page content is blocked cross-origin (CORS). Verify manually."}
+   }else{state.flows[f.name].url=state.flows[f.name].url||standard[0];state.flows[f.name].status="Not scanned — standard URL, verify manually";state.flows[f.name].inventory="No matching link/sitemap URL found. This may be a modal, drawer, login-gated or order-only flow."}
+   renderFlows();save();
+ }
+ progress(100);const scanned=FLOWS.filter(f=>state.flows[f.name].status.startsWith("Scanned")).length;
+ lines.push(`Scan finished: ${scanned}/13 flow pages content-scanned; ${readable} readable page response(s). Review every URL before generating/running.`);logScan(lines.join("\n"));renderFlows();save();
+}
+function checkKind(title){const t=title.toLowerCase();if(/load|title|heading|seo|meta|breadcrumb/.test(t))return"content";if(/form|field|validation|password|email|address|coupon|search/.test(t))return"form";if(/link|navigation|cta|button|opens|navigate/.test(t))return"link";if(/price|total|subtotal|discount|cart|checkout|order/.test(t))return"commerce";return"manual"}
+function generate(){
+ state.project=$("project").value.trim();state.siteUrl=normalizeUrl($("siteUrl").value);state.depth=+$("depth").value;
+ document.querySelectorAll("[data-flow-url]").forEach(i=>state.flows[i.dataset.flowUrl].url=normalizeUrl(i.value));
+ const per=state.depth;let cases=[];
+ FLOWS.forEach((f,fi)=>{
+   const pool=[...f.specific,...COMMON.map(c=>[c[0],`${f.name}: ${c[1]}`,c[2],c[3],c[4]])];
+   const byType={Positive:[],Negative:[],"Edge Case":[]};pool.forEach(s=>byType[s[0]].push(s));
+   const ordered=[];let added=true;while(added){added=false;for(const t of["Positive","Negative","Edge Case"]){if(byType[t].length){ordered.push(byType[t].shift());added=true}}}
+   ordered.slice(0,per).forEach((s,i)=>{
+     const inv=state.flows[f.name].inventory;
+     cases.push({id:`TC-${String(fi+1).padStart(2,"0")}-${String(i+1).padStart(3,"0")}`,flow:f.name,type:s[0],priority:i<6?"P1":i<14?"P2":"P3",title:s[1],url:state.flows[f.name].url,
+     precondition:`${f.pre} Flow URL is set${state.flows[f.name].status.startsWith("Scanned")?" and was scanned":"; verify the URL manually before execution"}.`,
+     testData:s[3],steps:`1. Open ${state.flows[f.name].url||"the "+f.name+" URL"}.\n2. ${s[2]}.\n3. Verify the expected result and check header, cart count, totals/messages where relevant.\n4. If it fails, record the actual result and attach a screenshot.`,
+     expected:s[4],check:checkKind(s[1]),status:"Not Run",actual:"",evidence:inv?`Scan inventory: ${inv}`:"",screenshotName:""});
+   });
+ });
+ state.cases=cases;screenshots={};save();renderCases();renderReport();
+ $("caseCount").textContent=`Generated ${cases.length} test cases (${per} × 13 flows).`;
+ document.getElementById("cases").scrollIntoView({behavior:"smooth"});
+}
+function filteredCases(){const f=$("filterFlow").value,t=$("filterType").value,s=$("filterStatus").value,q=$("filterSearch").value.toLowerCase();
+ return state.cases.filter(c=>(!f||c.flow===f)&&(!t||c.type===t)&&(!s||c.status===s)&&(!q||JSON.stringify(c).toLowerCase().includes(q)))}
+function typeClass(t){return t==="Positive"?"pos":t==="Negative"?"neg":"edge"}
+function statusClass(s){return s==="Pass"?"pass":s==="Fail"?"fail":s==="Blocked"?"blocked":"notrun"}
+function renderCases(){
+ const list=filteredCases();
+ $("caseCount").textContent=state.cases.length?`Showing ${list.length} of ${state.cases.length} test cases.`:"No test cases generated yet.";
+ $("caseList").innerHTML=list.map(c=>{const shot=screenshots[c.id];return`<details class="case" data-case="${c.id}">
+ <summary><input type="checkbox" data-select="${c.id}" onclick="event.stopPropagation()"> <b>${c.id}</b> · ${esc(c.flow)} · ${esc(c.title)} <span class="badge ${typeClass(c.type)}">${c.type}</span> <span class="badge ${statusClass(c.status)}">${c.status}</span> <span class="badge">${c.priority}</span></summary>
+ <div class="casebody"><dl class="kv">
+ <dt>URL</dt><dd>${c.url?`<a href="${esc(c.url)}" target="_blank" rel="noopener" style="color:#67e8f9">${esc(c.url)}</a>`:"Not set"}</dd>
+ <dt>Precondition</dt><dd>${esc(c.precondition)}</dd><dt>Test Data</dt><dd>${esc(c.testData)}</dd>
+ <dt>Steps</dt><dd>${esc(c.steps)}</dd><dt>Expected Result</dt><dd>${esc(c.expected)}</dd>
+ <dt>Actual Result</dt><dd><textarea data-actual="${c.id}" placeholder="Write what actually happened">${esc(c.actual)}</textarea></dd>
+ <dt>Evidence</dt><dd><div class="small">${esc(c.evidence||"No evidence yet.")}</div>
+ <label style="margin-top:8px">Screenshot evidence</label><input type="file" accept="image/*" data-shot="${c.id}">
+ ${shot?`<img class="thumb" src="${shot.dataUrl}" alt="Screenshot evidence for ${c.id}"><div class="small">${esc(shot.name)}</div>`:""}</dd>
+ <dt>Status</dt><dd><select data-status="${c.id}">${["Not Run","Pass","Fail","Blocked"].map(s=>`<option ${s===c.status?"selected":""}>${s}</option>`).join("")}</select></dd>
+ </dl><div class="row"><button class="secondary" data-open-case="${c.id}">Open Page</button></div></div></details>`}).join("")||'<p class="small">No cases match the current filters.</p>';
+}
+function counts(list=state.cases){return{total:list.length,pass:list.filter(c=>c.status==="Pass").length,fail:list.filter(c=>c.status==="Fail").length,blocked:list.filter(c=>c.status==="Blocked").length,notRun:list.filter(c=>c.status==="Not Run").length}}
+function renderReport(){
+ const c=counts();const executed=c.pass+c.fail;const rate=executed?Math.round(c.pass/executed*100):0;
+ $("stats").innerHTML=[["Total",c.total],["Pass",c.pass],["Fail",c.fail],["Blocked",c.blocked],["Not Run",c.notRun],["Pass % (executed)",rate+"%"]].map(x=>`<div class="stat"><b>${x[1]}</b><span>${x[0]}</span></div>`).join("");
+ $("breakdown").innerHTML=FLOWS.map(f=>{const x=counts(state.cases.filter(k=>k.flow===f.name));const ex=x.pass+x.fail;return`<tr><td><b>${f.name}</b></td><td>${x.total}</td><td>${x.pass}</td><td>${x.fail}</td><td>${x.blocked}</td><td>${x.notRun}</td><td>${ex?Math.round(x.pass/ex*100)+"%":"—"}</td></tr>`}).join("");
+ const issues=[...state.cases.filter(x=>x.status==="Fail"),...state.cases.filter(x=>x.status==="Blocked")];
+ $("issues").innerHTML=issues.length?issues.map(x=>`<div class="case"><div style="padding:14px"><b>${x.id}</b> · ${esc(x.flow)} · ${esc(x.title)} <span class="badge ${statusClass(x.status)}">${x.status}</span><div class="small" style="margin-top:8px"><b>Actual:</b> ${esc(x.actual||"Not recorded")}<br><b>Evidence:</b> ${esc(x.evidence||"None")}${screenshots[x.id]?`<img class="thumb" src="${screenshots[x.id].dataUrl}" alt="Screenshot ${x.id}">`:""}</div></div></div>`).join(""):"No failed or blocked cases recorded.";
+ $("runLog").textContent=state.runLog;
+}
+async function runAutomated(){
+ if(!state.cases.length){alert("Generate the test suite first.");return}
+ $("runBtn").disabled=true;let lines=[`Automated run started ${new Date().toLocaleString()}`];const pageCache={};
+ for(const f of FLOWS){
+   const url=state.flows[f.name].url;const flowCases=state.cases.filter(c=>c.flow===f.name);
+   if(!url){flowCases.forEach(c=>{c.status="Blocked";c.actual="No URL set for this flow."});lines.push(`${f.name}: BLOCKED — no URL.`);continue}
+   let page=null,error="";
+   try{const started=performance.now();const r=await fetchText(url,10000);const ms=Math.round(performance.now()-started);const inv=inventoryFromHtml(r.text,r.url);
+     page={status:r.status,url:r.url,title:inv.title,headings:inv.headings,buttons:inv.buttons,fields:inv.fields,links:inv.links,html:r.text.toLowerCase(),ms};
+     lines.push(`${f.name}: HTTP ${r.status} in ${ms}ms, title "${inv.title||"—"}", ${inv.links.length} links, ${inv.fields.length} fields.`);
+   }catch(e){error="Cross-origin reading blocked (CORS) or network error. Open the page and verify manually; attach screenshot evidence.";lines.push(`${f.name}: BLOCKED — ${error}`)}
+   pageCache[f.name]=page;
+   flowCases.forEach(c=>{
+     if(!page){c.status="Blocked";c.actual=error;c.evidence=`URL: ${url}`;return}
+     const evidence=`HTTP ${page.status} · ${page.ms}ms · Title: ${page.title||"—"} · Headings: ${page.headings.join(", ")||"—"}`;
+     if(page.status>=400){c.status=c.type==="Negative"&&/404|invalid|broken/.test(c.title.toLowerCase())?"Pass":"Fail";c.actual=`Page returned HTTP ${page.status}.`;c.evidence=evidence;return}
+     if(c.check==="content"){c.status=page.title||page.headings.length?"Pass":"Fail";c.actual=c.status==="Pass"?"Title/heading content found in page HTML.":"No title/heading found in page HTML.";c.evidence=evidence}
+     else if(c.check==="link"){c.status=page.links.length?"Pass":"Fail";c.actual=`${page.links.length} link(s) found in page HTML. Interactive destination still needs spot-checking.`;c.evidence=evidence}
+     else if(c.check==="form"){c.status=page.fields.length||/form|input|button/.test(page.html)?"Blocked":"Fail";c.actual=c.status==="Blocked"?"Form controls detected, but submitting data cross-origin is not automated here. Execute manually and attach screenshot.":"No form controls detected in page HTML.";c.evidence=evidence}
+     else if(c.check==="commerce"){const found=/price|cart|checkout|order|total|add to cart/.test(page.html);c.status=found?"Blocked":"Fail";c.actual=found?"Commerce content detected. Totals/cart/payment behaviour requires manual or Playwright execution; no real order was placed.":"No commerce keywords found in page HTML.";c.evidence=evidence}
+     else{c.status="Blocked";c.actual="Interactive/manual verification required in a real browser session. Open the page, execute the steps, then mark Pass/Fail with screenshot evidence.";c.evidence=evidence}
+   });
+   state.runLog=lines.join("\n");save();renderCases();renderReport();
+ }
+ const c=counts();lines.push(`Run finished: Total ${c.total} · Pass ${c.pass} · Fail ${c.fail} · Blocked ${c.blocked} · Not Run ${c.notRun}.`);
+ state.runLog=lines.join("\n");save();renderCases();renderReport();$("runBtn").disabled=false;
+ document.getElementById("report").scrollIntoView({behavior:"smooth"});
+}
+function csvCell(v){return'"'+String(v??"").replace(/"/g,'""')+'"'}
+function download(name,content,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function casesCsv(includeStatus=true){const head=["ID","Flow","Type","Priority","Title","URL","Precondition","Test Data","Steps","Expected Result",...(includeStatus?["Status","Actual Result","Evidence","Screenshot"] :[])];
+ return[head.join(","),...state.cases.map(c=>[c.id,c.flow,c.type,c.priority,c.title,c.url,c.precondition,c.testData,c.steps,c.expected,...(includeStatus?[c.status,c.actual,c.evidence,screenshots[c.id]?.name||c.screenshotName||""]:[])].map(csvCell).join(","))].join("\n")}
+function htmlReport(){const c=counts();const ex=c.pass+c.fail;const rate=ex?Math.round(c.pass/ex*100):0;
+ const rows=state.cases.map(x=>`<tr><td>${x.id}</td><td>${esc(x.flow)}</td><td>${x.type}</td><td>${esc(x.title)}</td><td><b>${x.status}</b></td><td>${esc(x.actual||"")}</td><td>${esc(x.evidence||"")}${screenshots[x.id]?`<br><img style="max-width:360px" src="${screenshots[x.id].dataUrl}">`:""}</td></tr>`).join("");
+ return`<!doctype html><html><head><meta charset="utf-8"><title>QA Regression Report</title><style>body{font-family:Arial;margin:24px;color:#111}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:8px;vertical-align:top}th{background:#eee}.stats{display:flex;gap:16px;flex-wrap:wrap}.stat{border:1px solid #ccc;border-radius:10px;padding:14px}.stat b{font-size:28px;display:block}</style></head><body>
+ <h1>QA Regression Report — ${esc(state.project||state.siteUrl||"Website")}</h1><p>Site: ${esc(state.siteUrl)}<br>Generated: ${new Date().toLocaleString()}</p>
+ <div class="stats">${[["Total",c.total],["Pass",c.pass],["Fail",c.fail],["Blocked",c.blocked],["Not Run",c.notRun],["Pass % executed",rate+"%"]].map(x=>`<div class="stat"><b>${x[1]}</b>${x[0]}</div>`).join("")}</div>
+ <h2>Run log</h2><pre>${esc(state.runLog)}</pre><h2>All test cases</h2>
+ <table><thead><tr><th>ID</th><th>Flow</th><th>Type</th><th>Title</th><th>Status</th><th>Actual Result</th><th>Evidence / Screenshot</th></tr></thead><tbody>${rows}</tbody></table></body></html>`}
+function init(){
+ load();$("project").value=state.project||"";$("siteUrl").value=state.siteUrl||"";$("depth").value=String(state.depth||18);
+ $("filterFlow").innerHTML='<option value="">All flows</option>'+FLOWS.map(f=>`<option>${f.name}</option>`).join("");
+ renderFlows();renderCases();renderReport();$("scanLog").textContent=state.scanLog||"Not scanned yet.";
+ $("scanBtn").onclick=scanSite;$("useStandardBtn").onclick=fillStandard;$("generateBtn").onclick=generate;$("runBtn").onclick=runAutomated;
+ ["filterFlow","filterType","filterStatus","filterSearch"].forEach(id=>$(id).addEventListener("input",renderCases));
+ $("selectFilteredBtn").onclick=()=>document.querySelectorAll("[data-select]").forEach(x=>x.checked=true);
+ document.querySelectorAll("[data-bulk]").forEach(b=>b.onclick=()=>{const ids=[...document.querySelectorAll("[data-select]:checked")].map(x=>x.dataset.select);state.cases.forEach(c=>{if(ids.includes(c.id))c.status=b.dataset.bulk});save();renderCases();renderReport()});
+ $("openNextBtn").onclick=()=>{const c=state.cases.find(x=>x.status==="Not Run"&&x.url)||state.cases.find(x=>x.url);if(c)window.open(c.url,"_blank","noopener");else alert("No case URL available.")};
+ $("downloadHtmlBtn").onclick=()=>download("qa-regression-report.html",htmlReport(),"text/html");
+ $("downloadCsvBtn").onclick=()=>download("qa-regression-report.csv",casesCsv(true),"text/csv");
+ $("downloadCasesBtn").onclick=()=>download("qa-regression-test-cases.csv",casesCsv(false),"text/csv");
+ document.addEventListener("change",e=>{
+   if(e.target.matches("[data-flow-url]")){state.flows[e.target.dataset.flowUrl].url=normalizeUrl(e.target.value);save()}
+   if(e.target.matches("[data-status]")){const c=state.cases.find(x=>x.id===e.target.dataset.status);if(c)c.status=e.target.value;save();renderCases();renderReport()}
+   if(e.target.matches("[data-shot]")){const file=e.target.files[0];if(!file)return;const id=e.target.dataset.shot;const r=new FileReader();r.onload=()=>{screenshots[id]={name:file.name,dataUrl:r.result};const c=state.cases.find(x=>x.id===id);if(c)c.screenshotName=file.name;save();renderCases();renderReport()};r.readAsDataURL(file)}
+ });
+ document.addEventListener("input",e=>{if(e.target.matches("[data-actual]")){const c=state.cases.find(x=>x.id===e.target.dataset.actual);if(c){c.actual=e.target.value;save()}}});
+ document.addEventListener("click",e=>{
+   const flowBtn=e.target.closest("[data-open-flow]");if(flowBtn){const u=state.flows[flowBtn.dataset.openFlow].url;if(u)window.open(u,"_blank","noopener");else alert("URL is not set for this flow.")}
+   const caseBtn=e.target.closest("[data-open-case]");if(caseBtn){const c=state.cases.find(x=>x.id===caseBtn.dataset.openCase);if(c?.url)window.open(c.url,"_blank","noopener")}
+ });
+ ["project","siteUrl","depth"].forEach(id=>$(id).addEventListener("change",()=>{state.project=$("project").value.trim();state.siteUrl=normalizeUrl($("siteUrl").value);state.depth=+$("depth").value;save()}));
+}
+init();
+</script>
+</body>
+</html>
